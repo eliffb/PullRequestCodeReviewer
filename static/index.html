@@ -21,7 +21,7 @@ ul.plain{color:#8793a3;line-height:1.9;padding-left:20px;max-width:760px}
 <section class="hero"><p class="eyebrow">GITHUB APP · SECURITY REVIEW · TURKISH</p>
 <h1>Security review on every pull request, <span>explained in Turkish.</span></h1>
 <p class="lead">SecPR-TR scans the lines a pull request changes with Semgrep, asks Gemini to explain each finding (why it is risky, how it is exploited, how to fix it) and leaves the result as inline review comments. Built for junior developers and small teams.</p>
-<div class="actions"><a class="button primary" href="#review">See a sample review</a><a class="button secondary" href="#try">Try it yourself</a><a class="button secondary" href="https://github.com/elifbarlik/PullRequestCodeReviewer">Read the code</a></div>
+<div class="actions"><a class="button primary" href="#review">See a sample review</a><a class="button secondary" href="#how">How it works</a><a class="button secondary" href="https://github.com/elifbarlik/PullRequestCodeReviewer">Read the code</a></div>
 </section>
 
 <section class="sec" id="review"><h2>What a review looks like</h2>
@@ -34,7 +34,7 @@ return jwt.encode({"sub": user}, secret, algorithm="HS256")</pre>
 <div class="gloss">In English: a signing key written into the code lets anyone with repository access mint valid tokens and impersonate other users; read it from an environment variable or a secret manager instead.</div></div>
 </section>
 
-<section class="sec"><h2>How it works</h2>
+<section class="sec" id="how"><h2>How it works</h2>
 <div class="steps">
 <div><b>01</b><p>A pull request is opened or updated; GitHub sends a signed webhook (HMAC checked, deliveries de-duplicated).</p></div>
 <div><b>02</b><p>Semgrep scans the changed files. Only findings on lines the PR added or changed are kept, so old issues do not add noise.</p></div>
@@ -42,9 +42,7 @@ return jwt.encode({"sub": user}, secret, algorithm="HS256")</pre>
 <div><b>04</b><p>One review is posted with inline comments. Run metadata (time, findings, cost estimate) is stored in PostgreSQL.</p></div>
 </div></section>
 
-<section class="sec" id="try"><h2>Try it yourself</h2>
-<p>The public demo repository is being prepared. Once it is up, you will be able to fork it, push a branch with something insecure (a SQL query built from a string, <code>os.system</code> with user input, a hard-coded secret, <code>pickle.loads</code>), open a pull request, and see the review appear in about a minute.</p>
-</section>
+
 
 <section class="sec"><h2>How well does it work?</h2>
 <p>Measured on a small benchmark of 28 scenarios (20 vulnerable, 8 clean) with the open-source Semgrep rule sets:</p>

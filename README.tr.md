@@ -4,7 +4,7 @@
 
 SecPR-TR, bir repoya kurulduğunda açılan veya güncellenen her pull request'i otomatik inceler. Değişen kodu Semgrep ile tarar, bulunan sorunları Gemini ile Türkçe açıklatır ve sonucu doğrudan PR'ın ilgili satırlarına yorum olarak bırakır.
 
-> Bu bir portföy projesidir ve canlı bir servis olarak yayında değildir. Yerelde çalıştırarak denenebilir. SecPR-TR yardımcı bir araçtır; insan kod incelemesinin veya profesyonel bir güvenlik denetiminin yerini tutmaz.
+> Bu bir portföy projesidir. Canlı bir demo ve örnek bir inceleme için [secpr.elifbarlik.dev](https://secpr.elifbarlik.dev) adresine bakın; kendi hesabınızda çalıştırmak için aşağıdaki "Yerelde çalıştırma" bölümünü izleyin. İngilizce özet: [README.md](README.md). SecPR-TR yardımcı bir araçtır; insan kod incelemesinin veya profesyonel bir güvenlik denetiminin yerini tutmaz.
 
 ## İçindekiler
 
