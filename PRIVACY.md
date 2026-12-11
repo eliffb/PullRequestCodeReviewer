@@ -81,4 +81,4 @@ güncelleme" tarihi değiştirilir.
 
 ## 8. İletişim
 
-Sorularınız için: <https://github.com/elifbarlik/PullRequestCodeReviewer/issues>
+Sorularınız için: <https://github.com/eliffb/PullRequestCodeReviewer/issues>

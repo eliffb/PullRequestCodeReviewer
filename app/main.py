@@ -1491,6 +1491,6 @@ def _format_review_comment(
 
     # Footer
     comment += "\n---\n"
-    comment += "*🔒 [SecPR-TR](https://github.com/elifbarlik/PullRequestCodeReviewer) tarafından otomatik oluşturulmuştur.*"
+    comment += "*🔒 [SecPR-TR](https://github.com/eliffb/PullRequestCodeReviewer) tarafından otomatik oluşturulmuştur.*"
 
     return comment

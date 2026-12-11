@@ -1,6 +1,6 @@
 # SecPR-TR
 
-[![Tests](https://github.com/elifbarlik/PullRequestCodeReviewer/actions/workflows/test.yml/badge.svg)](https://github.com/elifbarlik/PullRequestCodeReviewer/actions)
+[![Tests](https://github.com/eliffb/PullRequestCodeReviewer/actions/workflows/test.yml/badge.svg)](https://github.com/eliffb/PullRequestCodeReviewer/actions)
 
 A GitHub App that reviews pull requests for security problems and explains each finding **in Turkish**, with a fix, as inline review comments. Semgrep finds the issues; Gemini only explains what Semgrep found.
 
