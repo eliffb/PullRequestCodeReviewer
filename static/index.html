@@ -21,10 +21,10 @@ ul.plain{color:#8793a3;line-height:1.9;padding-left:20px;max-width:760px}
 <section class="hero"><p class="eyebrow">GITHUB APP · SECURITY REVIEW · TURKISH</p>
 <h1>Security review on every pull request, <span>explained in Turkish.</span></h1>
 <p class="lead">SecPR-TR scans the lines a pull request changes with Semgrep, asks Gemini to explain each finding (why it is risky, how it is exploited, how to fix it) and leaves the result as inline review comments. Built for junior developers and small teams.</p>
-<div class="actions"><a class="button primary" href="https://github.com/elifbarlik/TestWebhook-PR/pull/14">See a real review on GitHub</a><a class="button secondary" href="#try">Try it yourself</a><a class="button secondary" href="https://github.com/elifbarlik/PullRequestCodeReviewer">Read the code</a></div>
+<div class="actions"><a class="button primary" href="#review">See a sample review</a><a class="button secondary" href="#try">Try it yourself</a><a class="button secondary" href="https://github.com/elifbarlik/PullRequestCodeReviewer">Read the code</a></div>
 </section>
 
-<section class="sec"><h2>What a review looks like</h2>
+<section class="sec" id="review"><h2>What a review looks like</h2>
 <p>This is an actual comment the app left on a pull request that added a hard-coded JWT secret. The explanation is in Turkish on purpose; the English translation is below it.</p>
 <div class="finding"><span class="tag">HIGH</span> <b>jwt-python-hardcoded-secret</b><br>
 <b>Neden riskli?</b> JWT imzalama anahtarının kod içerisinde sabit (hardcoded) olarak tanımlanması, kod deposuna erişimi olan herkesin geçerli token'lar üretmesine ve başka kullanıcıların kimliğine bürünmesine yol açar.<br>
@@ -43,9 +43,7 @@ return jwt.encode({"sub": user}, secret, algorithm="HS256")</pre>
 </div></section>
 
 <section class="sec" id="try"><h2>Try it yourself</h2>
-<p>The app is installed on a public demo repository. Open a pull request there that contains something insecure (a SQL query built from a string, <code>os.system</code> with user input, a hard-coded secret, <code>pickle.loads</code>) and the review appears in about a minute. Fork the repository, push a branch, open the pull request.</p>
-<div class="actions"><a class="button primary" href="https://github.com/elifbarlik/TestWebhook-PR">Open the demo repository</a></div>
-<p style="margin-top:18px">This public demo only analyses pull requests in the demo repository and is capped at a small number of analyses per hour and per day to keep API spend bounded. If the cap is reached, the app says so in a PR comment.</p>
+<p>The public demo repository is being prepared. Once it is up, you will be able to fork it, push a branch with something insecure (a SQL query built from a string, <code>os.system</code> with user input, a hard-coded secret, <code>pickle.loads</code>), open a pull request, and see the review appear in about a minute.</p>
 </section>
 
 <section class="sec"><h2>How well does it work?</h2>
