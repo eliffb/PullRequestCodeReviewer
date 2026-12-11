@@ -43,6 +43,7 @@ from app.diff_utils import parse_added_lines
 from app.db import init_db
 from app.web import router as web_router
 from app.cost_control import LLMUsageCollector, llm_response_cache
+from app.demo_limits import owner_allowed, take_daily_budget
 from app.github_security import (
     validate_delivery_id,
     validate_installation_id,
@@ -752,6 +753,11 @@ async def _run_pr_review(
     if review_types is None:
         review_types = ["short_summary", "security"]
 
+    # Public deployment guards (opt-in): ignore owners outside ALLOWED_OWNERS before touching the DB or the LLM.
+    if not owner_allowed(owner):
+        logger.warning(f"Sahibi izin listesinde olmayan repo yok sayıldı: {owner}/{repo}#{pr_number}")
+        return {"status": "ignored", "reason": "owner_not_allowed", "owner": owner, "repo": repo, "pr_number": pr_number}
+
     started_at = time.monotonic()
     llm_usage = LLMUsageCollector()
 
@@ -790,6 +796,16 @@ async def _run_pr_review(
             "pr_number": pr_number,
             "limit_per_hour": HOURLY_PR_LIMIT,
         }
+
+    if not take_daily_budget():
+        logger.warning("Günlük global PR analiz limiti doldu (DAILY_PR_CAP)")
+        client.post_pr_comment(
+            owner=owner,
+            repo=repo,
+            pr_number=pr_number,
+            body="⏳ **SecPR-TR:** Bu demo için günlük analiz bütçesi doldu. Yarın tekrar deneyin.",
+        )
+        return {"status": "rate_limited", "message": "Günlük global limit", "owner": owner, "repo": repo, "pr_number": pr_number}
 
     # Faz 4.4: diff + details + files → TEK SEFERDE paralel çek (3 → ~1 round-trip)
     logger.info(f"📥 PR verisi alınıyor (paralel): {owner}/{repo}#{pr_number}")
