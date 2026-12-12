@@ -1,25 +1,63 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="SecPR-TR — GitHub Pull Request güvenlik inceleme asistanı.">
-<title>SecPR-TR — Güvenli kod review</title>
+<meta name="description" content="SecPR-TR: a GitHub App that reviews pull requests for security issues and explains each finding in Turkish.">
+<title>SecPR-TR: security review for pull requests, explained in Turkish</title>
 <link rel="stylesheet" href="/static/styles.css">
+<style>
+.sec{padding:0 0 70px}.sec h2{font-size:30px;letter-spacing:-.03em;margin:0 0 14px}.sec p{color:#8793a3;line-height:1.7;max-width:760px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}.steps div{background:#10151d;border:1px solid #202936;border-radius:14px;padding:20px}.steps b{color:#8df0c0}.steps p{font-size:15px;margin:8px 0 0}
+.finding{background:#10151d;border:1px solid #202936;border-radius:14px;padding:22px;max-width:760px;line-height:1.65}.finding .tag{display:inline-block;background:#3a1a1a;color:#ff9b9b;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700}
+.finding code,.finding pre{background:#0a0e14;border-radius:8px}.finding pre{padding:14px;overflow:auto;color:#cfe}.finding .gloss{color:#8793a3;font-size:14px;border-top:1px solid #202936;margin-top:14px;padding-top:12px}
+table.num{border-collapse:collapse;margin-top:14px}table.num td,table.num th{border:1px solid #202936;padding:10px 16px;text-align:left}table.num th{color:#8df0c0}
+ul.plain{color:#8793a3;line-height:1.9;padding-left:20px;max-width:760px}
+@media(max-width:800px){.steps{grid-template-columns:1fr 1fr}}@media(max-width:520px){.steps{grid-template-columns:1fr}.hero{padding:60px 0 50px}}
+</style>
 </head>
 <body>
-<header class="nav"><a class="brand" href="/"><img src="/static/secpr-tr-logo.svg" alt="" width="30" height="30"> SecPR-TR</a><a href="/dashboard">Dashboard →</a></header>
+<header class="nav"><a class="brand" href="/"><img src="/static/secpr-tr-logo.svg" alt="" width="30" height="30"> SecPR-TR</a><a href="https://github.com/eliffb/PullRequestCodeReviewer">Source on GitHub →</a></header>
 <main class="shell">
-<section class="hero"><p class="eyebrow">GITHUB APP · SECURITY REVIEW</p>
-<h1>Pull Request'lerini <span>daha güvenli</span> incele.</h1>
-<p class="lead">Semgrep'in deterministik bulgularını Gemini destekli, öğretici açıklamalarla birleştir.</p>
-<div class="actions"><a class="button primary" href="https://github.com/apps/secpr-tr">GitHub App'i kur</a><a class="button secondary" href="/dashboard">Dashboard'u aç</a><a class="button secondary" href="/docs">API dokümantasyonu</a></div>
+<section class="hero"><p class="eyebrow">GITHUB APP · SECURITY REVIEW · TURKISH</p>
+<h1>Security review on every pull request, <span>explained in Turkish.</span></h1>
+<p class="lead">SecPR-TR scans the lines a pull request changes with Semgrep, asks Gemini to explain each finding (why it is risky, how it is exploited, how to fix it) and leaves the result as inline review comments. Built for junior developers and small teams.</p>
+<div class="actions"><a class="button primary" href="#review">See a sample review</a><a class="button secondary" href="#how">How it works</a><a class="button secondary" href="https://github.com/eliffb/PullRequestCodeReviewer">Read the code</a></div>
 </section>
-<section class="features">
-<article><b>01</b><h2>Otomatik</h2><p>PR açıldığında veya güncellendiğinde analiz webhook üzerinden tetiklenir.</p></article>
-<article><b>02</b><h2>Hibrit analiz</h2><p>Semgrep bulguları üretir, Gemini bunları geliştirici dostu biçimde açıklar.</p></article>
-<article><b>03</b><h2>Ölçülebilir</h2><p>Mevcut istatistik ve sağlık endpoint'leriyle sistemi izleyebilirsiniz.</p></article>
+
+<section class="sec" id="review"><h2>What a review looks like</h2>
+<p>This is an actual comment the app left on a pull request that added a hard-coded JWT secret. The explanation is in Turkish on purpose; the English translation is below it.</p>
+<div class="finding"><span class="tag">HIGH</span> <b>jwt-python-hardcoded-secret</b><br>
+<b>Neden riskli?</b> JWT imzalama anahtarının kod içerisinde sabit (hardcoded) olarak tanımlanması, kod deposuna erişimi olan herkesin geçerli token'lar üretmesine ve başka kullanıcıların kimliğine bürünmesine yol açar.<br>
+<b>Nasıl düzeltilir?</b> Gizli anahtarları doğrudan koda yazmak yerine ortam değişkenlerinden veya güvenli bir sır yöneticisinden okumalısınız.
+<pre>secret = os.getenv("JWT_SECRET_KEY")
+return jwt.encode({"sub": user}, secret, algorithm="HS256")</pre>
+<div class="gloss">In English: a signing key written into the code lets anyone with repository access mint valid tokens and impersonate other users; read it from an environment variable or a secret manager instead.</div></div>
 </section>
+
+<section class="sec" id="how"><h2>How it works</h2>
+<div class="steps">
+<div><b>01</b><p>A pull request is opened or updated; GitHub sends a signed webhook (HMAC checked, deliveries de-duplicated).</p></div>
+<div><b>02</b><p>Semgrep scans the changed files. Only findings on lines the PR added or changed are kept, so old issues do not add noise.</p></div>
+<div><b>03</b><p>Gemini only explains what Semgrep found; it cannot invent, drop or re-rate findings.</p></div>
+<div><b>04</b><p>One review is posted with inline comments. Run metadata (time, findings, cost estimate) is stored in PostgreSQL.</p></div>
+</div></section>
+
+
+
+<section class="sec"><h2>How well does it work?</h2>
+<p>Measured on a small benchmark of 28 scenarios (20 vulnerable, 8 clean) with the open-source Semgrep rule sets:</p>
+<table class="num"><tr><th>Precision</th><th>Recall</th><th>F1</th><th>False positives on clean code</th></tr><tr><td>100%</td><td>52.4%</td><td>68.8%</td><td>0 of 8</td></tr></table>
+<p>So it rarely cries wolf, but it misses about half of the vulnerabilities in the benchmark (for example some string-concatenated <code>os.system</code> calls, XXE, and plain-text passwords). No finding does not mean the code is safe, and the Gemini explanations can be wrong, so a developer should check them. The benchmark is deliberately small and says little about real-world accuracy.</p></section>
+
+<section class="sec"><h2>Engineering notes</h2>
+<ul class="plain">
+<li>FastAPI, PostgreSQL with Alembic migrations, Semgrep, Gemini, GitHub App authentication (short-lived installation tokens)</li>
+<li>Webhook signature verification, delivery de-duplication, per-installation hourly limit, allow-listed Semgrep rule sets (user input never reaches the Semgrep command line)</li>
+<li>Findings are never lost: if Gemini fails, the raw Semgrep message is posted instead</li>
+<li>170+ automated tests; Gemini and GitHub are mocked in CI</li>
+<li>Runs in a memory-limited, non-root container on a small ARM server</li>
+</ul></section>
 </main>
-<footer class="footer">SecPR-TR · GitHub Pull Request Security Review</footer>
+<footer class="footer">SecPR-TR · a portfolio project by Elif Barlık · <a href="https://github.com/eliffb/PullRequestCodeReviewer">GitHub</a></footer>
 </body>
 </html>

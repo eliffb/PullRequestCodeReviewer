@@ -130,6 +130,7 @@ def clamp_output_tokens(requested: int) -> int:
 # input $0.30 / 1M, output $2.50 / 1M.
 # See: https://ai.google.dev/gemini-api/docs/pricing
 _DEFAULT_PRICING = {
+    "gemini-3.6-flash": (0.75, 3.75),  # introductory price, doubles from 2027-01-01
     "gemini-2.5-flash": (0.30, 2.50),
     "gemini-2.5-flash-lite": (0.10, 0.40),
 }
@@ -224,7 +225,7 @@ class LLMUsageCollector:
     def snapshot(self) -> dict:
         with self._lock:
             return {
-                "model": os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
+                "model": os.getenv("GEMINI_MODEL", "gemini-3.6-flash"),
                 "input_tokens": self.input_tokens,
                 "output_tokens": self.output_tokens,
                 "total_tokens": self.input_tokens + self.output_tokens,

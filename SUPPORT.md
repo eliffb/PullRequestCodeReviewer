@@ -4,7 +4,7 @@
 
 **Hata bildirimi, soru veya öneri için GitHub Issues kullanın:**
 
-<https://github.com/elifbarlik/PullRequestCodeReviewer/issues>
+<https://github.com/eliffb/PullRequestCodeReviewer/issues>
 
 Yeni bir issue açmadan önce mevcut issue'ları aramanız, aynı konunun tekrar
 açılmasını önler.
@@ -26,7 +26,7 @@ genellikle birkaç gün içinde yanıt verilir; acil müdahale garantisi yoktur.
 SecPR-TR'nin kendisinde bir güvenlik açığı bulduysanız, lütfen **herkese açık
 issue açmayın**. Bunun yerine repo sahibine GitHub üzerinden özel mesaj
 gönderin veya
-[GitHub Security Advisories](https://github.com/elifbarlik/PullRequestCodeReviewer/security/advisories/new)
+[GitHub Security Advisories](https://github.com/eliffb/PullRequestCodeReviewer/security/advisories/new)
 üzerinden bildirin.
 
 ## Sık sorulanlar

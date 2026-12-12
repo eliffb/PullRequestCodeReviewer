@@ -1,0 +1,61 @@
+# Public demo (secpr.<domain>). Lives in /opt/portfolio/secpr/ next to a clone in ./repo.
+# Only the webhook receiver is reachable (via the shared Caddy; see secpr.caddy). Service names are unique on purpose:
+# portfolio-edge is shared with other stacks.
+name: secpr-demo
+
+services:
+  secpr-api:
+    container_name: secpr-api
+    build: { context: ./repo }
+    image: secpr-tr:demo
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      ENVIRONMENT: production
+      LOG_FORMAT: json
+      DATABASE_URL: postgresql+psycopg://secpr:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@secpr-db:5432/secpr
+      GITHUB_APP_PRIVATE_KEY_PATH: /run/secrets/github-app.pem
+      HOME: /home/app
+    volumes:
+      - ./secrets/github-app.pem:/run/secrets/github-app.pem:ro
+    depends_on:
+      secpr-db: { condition: service_healthy }
+    networks: [default, portfolio-edge]
+    mem_limit: 1536m
+    cpus: 1.5
+    pids_limit: 400
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: [/tmp]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 30s
+      timeout: 8s
+      retries: 3
+      start_period: 40s
+    logging: { driver: json-file, options: { max-size: "10m", max-file: "3" } }
+
+  secpr-db:
+    image: postgres:16-alpine
+    container_name: secpr-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: secpr
+      POSTGRES_USER: secpr
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    mem_limit: 256m
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U secpr"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging: { driver: json-file, options: { max-size: "10m", max-file: "3" } }
+
+networks:
+  portfolio-edge:
+    external: true
+
+volumes:
+  pgdata:

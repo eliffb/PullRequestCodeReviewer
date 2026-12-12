@@ -155,7 +155,7 @@ def call_llm(
     """
     try:
         max_tokens = clamp_output_tokens(max_tokens)
-        model_name = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+        model_name = os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
         cache_key = build_cache_key(
             model=model_name,
             prompt=prompt,
@@ -173,7 +173,7 @@ def call_llm(
         gen_config_kwargs = {
             "max_output_tokens": max_tokens,
             "temperature": temperature,
-            # gemini-2.5-flash bir "thinking" modeli — thinking_budget=0
+            # gemini flash modelleri bir "thinking" modeli — thinking_budget=0
             # olmadan max_output_tokens'ın bir kısmı görünmeyen düşünme
             # adımına gidiyor (bkz. Faz 1 doğrulamasındaki short_summary
             # kırpılması buggu). Bu görevlerin hiçbiri derin akıl yürütme

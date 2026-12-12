@@ -1,0 +1,11 @@
+secpr.elifbarlik.dev {
+	encode gzip
+	request_body {
+		max_size 1MB
+	}
+	# Only the webhook receiver, health check and the landing page are public. Dashboard, OAuth, metrics, admin and
+	# interactive docs stay unreachable from the internet.
+	@private path /dashboard* /auth/* /local-review* /admin/* /metrics* /stats* /installations/* /docs* /redoc* /openapi.json
+	respond @private 404
+	reverse_proxy secpr-api:8000
+}
