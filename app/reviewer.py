@@ -336,6 +336,20 @@ def analyze_diff_stage2(diff_text: str, review_types: List[str], usage: Optional
 _SEVERITY_RANK = {"low": 0, "medium": 1, "high": 2, "critical": 3}
 
 
+def _load_explanations(response_text: str) -> Optional[Dict[str, Any]]:
+    """Gemini often puts raw newlines (from code examples) inside JSON strings,
+    which strict JSON rejects. Accept them, and unwrap a one-item list."""
+    try:
+        data = json.loads(response_text, strict=False)
+    except ValueError:
+        return None
+    if isinstance(data, list) and data:
+        data = data[0]
+    if isinstance(data, dict) and isinstance(data.get("explanations"), list):
+        return data
+    return None
+
+
 def explain_security_findings(
     findings: List[Dict[str, Any]], diff_text: str, usage: Optional[LLMUsageCollector] = None
 ) -> Dict[str, Any]:
@@ -390,7 +404,7 @@ def explain_security_findings(
         response = call_llm(
             prompt, "SECURITY_EXPLAIN", config["max_tokens"], config.get("temperature", 0.2), usage=usage
         )
-        parsed = parse_llm_response(response, "security_explain")
+        parsed = _load_explanations(response) or parse_llm_response(response, "security_explain")
         if parsed and isinstance(parsed.get("explanations"), list):
             for item in parsed["explanations"]:
                 idx = item.get("index")
